@@ -1,10 +1,6 @@
 import dicomParser from 'dicom-parser';
-
-export interface DicomImage {
-  width: number;
-  height: number;
-  pixelData: Uint16Array;
-}
+import type { DicomImage } from '../types/dicom';
+import type { Windowing } from '../types/windowind';
 
 export async function loadDicom(file: File): Promise<DicomImage> {
   const buffer = await file.arrayBuffer();
@@ -25,17 +21,16 @@ export async function loadDicom(file: File): Promise<DicomImage> {
     throw new Error('Invalid DICOM file: missing image dimensions');
   }
 
-  const { windowCenter, windowWidth } = wwwc(dataSet);
-  console.log('Window Center:', windowCenter, 'Window Width:', windowWidth);
+  const windowing: Windowing = wwwc(dataSet);
+  console.log('Window Center:',windowing.windowCenter, 'Window Width:', windowing.windowWidth);
 
   return { width, height, pixelData };
 }
 
-function wwwc(dataSet: dicomParser.DataSet) {
-  const windowCenter = dataSet.float('x00281050');
-  const windowWidth = dataSet.float('x00281051');
-  if (!windowCenter || !windowWidth) {
-    throw new Error('Invalid dicom file: ww wc missing')
-  }
+function wwwc(dataSet: dicomParser.DataSet) : Windowing {
+  const windowCenterRaw = dataSet.floatString('x00281050');
+  const windowWidthRaw = dataSet.floatString('x00281051');
+  const windowCenter = Array.isArray(windowCenterRaw) ? windowCenterRaw[0] : windowCenterRaw;
+  const windowWidth = Array.isArray(windowWidthRaw) ? windowWidthRaw[0] : windowWidthRaw;
   return { windowCenter, windowWidth };
 }

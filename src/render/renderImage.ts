@@ -1,4 +1,4 @@
-import type { DicomImage } from '../dicom/loadDicom';
+import type { DicomImage } from '../types/dicom';
 
 export function renderImage(canvas: HTMLCanvasElement, image: DicomImage) {
   canvas.width = image.width;
