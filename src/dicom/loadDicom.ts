@@ -7,7 +7,6 @@ export interface DicomImage {
 }
 
 export async function loadDicom(file: File): Promise<DicomImage> {
-    console.log("loadDicom",file);
   const buffer = await file.arrayBuffer();
   const byteArray = new Uint8Array(buffer);
 
@@ -26,5 +25,17 @@ export async function loadDicom(file: File): Promise<DicomImage> {
     throw new Error('Invalid DICOM file: missing image dimensions');
   }
 
+  const { windowCenter, windowWidth } = wwwc(dataSet);
+  console.log('Window Center:', windowCenter, 'Window Width:', windowWidth);
+
   return { width, height, pixelData };
+}
+
+function wwwc(dataSet: dicomParser.DataSet) {
+  const windowCenter = dataSet.float('x00281050');
+  const windowWidth = dataSet.float('x00281051');
+  if (!windowCenter || !windowWidth) {
+    throw new Error('Invalid dicom file: ww wc missing')
+  }
+  return { windowCenter, windowWidth };
 }

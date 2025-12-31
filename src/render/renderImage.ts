@@ -5,7 +5,6 @@ export function renderImage(canvas: HTMLCanvasElement, image: DicomImage) {
   canvas.height = image.height;
 
   const ctx = canvas.getContext('2d');
-  console.log(ctx);
   if (!ctx) return;
 
   const imageData = ctx.createImageData(image.width, image.height);
